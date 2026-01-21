@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的待办清单</title>
+    <!-- 内嵌CSS样式 -->
+    <style>
+        /* 全局样式重置和基础设置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* 页面主体样式 */
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        
+        /* 主容器样式 */
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 40px;
+        }
+        
+        /* 页面标题样式 */
+        h1 {
+            color: #2d3748;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        
+        /* 分类筛选器样式 */
+        .category-filter {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .category-btn {
+            padding: 8px 16px;
+            border: 1px solid #e5e5e7;
+            background: #f9f9f9;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .category-btn:hover {
+            background: #e5e5e7;
+        }
+        
+        .category-btn.active {
+            background: #007aff;
+            color: white;
+            border-color: #007aff;
+        }
+        
+        /* 分类标签样式 */
+        .category-tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 8px;
+        }
+        
+        .category-work {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .category-life {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .category-study {
+            background: #e8f5e8;
+            color: #388e3c;
+        }
+        
+        /* 输入区域样式 */
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* 分类选择器样式 */
+        .category-select {
+            padding: 15px;
+            border: 1px solid #e5e5e7;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.2s ease;
+            background: #f9f9f9;
+        }
+        
+        .category-select:focus {
+            border-color: #007aff;
+            background: white;
+            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1);
+        }
+        
+        /* 输入框样式 */
+        .task-input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #e5e5e7;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.2s ease;
+            background: #f9f9f9;
+        }
+        
+        /* 输入框获得焦点时的样式 */
+        .task-input:focus {
+            border-color: #007aff;
+            background: white;
+            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1);
+        }
+        
+        /* 添加按钮样式 */
+        .add-button {
+            padding: 15px 25px;
+            background: #007aff;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        /* 添加按钮悬停效果 */
+        .add-button:hover {
+            background: #0051d5;
+            opacity: 0.9;
+        }
+        
+        /* 任务列表容器样式 */
+        .task-list {
+            list-style: none;
+        }
+        
+        /* 单个任务项样式 */
+        .task-item {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        
+        /* 任务项悬停效果 */
+        .task-item:hover {
+            background: white;
+            border-color: #e5e5e7;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* 任务文本样式 */
+        .task-text {
+            font-size: 16px;
+            color: #2d3748;
+            flex: 1;
+            transition: all 0.2s ease;
+        }
+        
+        /* 已完成任务文本样式 */
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+        
+        /* 按钮组样式 */
+        .task-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* 完成按钮样式 */
+        .complete-button {
+            padding: 8px 16px;
+            background: #34c759;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        /* 完成按钮悬停效果 */
+        .complete-button:hover {
+            background: #30d158;
+            opacity: 0.9;
+        }
+        
+        /* 删除按钮样式 */
+        .delete-button {
+            padding: 8px 16px;
+            background: #ff3b30;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        /* 删除按钮悬停效果 */
+        .delete-button:hover {
+            background: #ff453a;
+            opacity: 0.9;
+        }
+        
+        /* 响应式设计 - 手机端适配 */
+        @media (max-width: 375px) {
+            .container {
+                padding: 30px 20px;
+                margin-top: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            .task-input {
+                margin-bottom: 10px;
+            }
+            
+            .task-item {
+                padding: 15px;
+            }
+            
+            .task-text {
+                font-size: 14px;
+            }
+            
+            .task-buttons {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .complete-button,
+            .delete-button {
+                width: 100%;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 页面标题 -->
+        <h1>我的待办清单</h1>
+        
+        <!-- 分类筛选器 -->
+        <div class="category-filter">
+            <button class="category-btn active" data-category="all">全部</button>
+            <button class="category-btn" data-category="work">工作</button>
+            <button class="category-btn" data-category="life">生活</button>
+            <button class="category-btn" data-category="study">学习</button>
+        </div>
+        
+        <!-- 输入区域 -->
+        <div class="input-section">
+            <div class="input-row">
+                <input type="text" class="task-input" placeholder="输入新任务...">
+                <select class="category-select">
+                    <option value="work">工作</option>
+                    <option value="life">生活</option>
+                    <option value="study">学习</option>
+                </select>
+                <button class="add-button">添加</button>
+            </div>
+        </div>
+        
+        <!-- 任务列表 -->
+        <ul class="task-list">
+            <!-- 示例任务1 -->
+            <li class="task-item">
+                <span class="task-text">完成项目报告</span>
+                <div class="task-buttons">
+                    <button class="complete-button">完成</button>
+                    <button class="delete-button">删除</button>
+                </div>
+            </li>
+            
+            <!-- 示例任务2 -->
+            <li class="task-item">
+                <span class="task-text">买牛奶</span>
+                <div class="task-buttons">
+                    <button class="complete-button">完成</button>
+                    <button class="delete-button">删除</button>
+                </div>
+            </li>
+            
+            <!-- 示例任务3 -->
+            <li class="task-item">
+                <span class="task-text">给妈妈打电话</span>
+                <div class="task-buttons">
+                    <button class="complete-button">完成</button>
+                    <button class="delete-button">删除</button>
+                </div>
+            </li>
+        </ul>
+    </div>
+<!-- JavaScript 代码 -->
+    <script>
+        // 等待页面加载完成后再执行代码
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取页面元素
+            const taskInput = document.querySelector('.task-input');  // 输入框
+            const categorySelect = document.querySelector('.category-select');  // 分类选择器
+            const addButton = document.querySelector('.add-button');  // 添加按钮
+            const taskList = document.querySelector('.task-list');    // 任务列表容器
+            const categoryBtns = document.querySelectorAll('.category-btn');  // 分类筛选按钮
+            
+            // 当前选中的分类筛选
+            let currentFilter = 'all';
+            
+            // 分类名称映射
+            const categoryNames = {
+                'work': '工作',
+                'life': '生活', 
+                'study': '学习'
+            };
+            
+            // 从 localStorage 读取保存的任务
+            function loadTasks() {
+                const savedTasks = localStorage.getItem('todoList');
+                if (savedTasks) {
+                    // 如果有保存的数据，解析 JSON
+                    const tasks = JSON.parse(savedTasks);
+                    // 为每个保存的任务创建任务项并添加到页面
+                    tasks.forEach(function(task) {
+                        const taskItem = createTaskElement(task.text, task.completed, task.category);
+                        taskList.appendChild(taskItem);
+                    });
+                }
+            }
+            
+            // 保存任务到 localStorage
+            function saveTasks() {
+                // 获取所有任务项
+                const allTasks = document.querySelectorAll('.task-item');
+                const tasks = [];
+                
+                // 遍历所有任务，收集任务内容、完成状态和分类
+                allTasks.forEach(function(taskItem) {
+                    const taskText = taskItem.querySelector('.task-text').textContent;
+                    const isCompleted = taskItem.querySelector('.task-text').classList.contains('completed');
+                    const category = taskItem.dataset.category || 'work';
+                    tasks.push({
+                        text: taskText,
+                        completed: isCompleted,
+                        category: category
+                    });
+                });
+                
+                // 将任务数组转换为 JSON 字符串并保存到 localStorage
+                localStorage.setItem('todoList', JSON.stringify(tasks));
+            }
+            
+            // 筛选任务显示
+            function filterTasks() {
+                const allTasks = document.querySelectorAll('.task-item');
+                
+                allTasks.forEach(function(taskItem) {
+                    const taskCategory = taskItem.dataset.category || 'work';
+                    
+                    if (currentFilter === 'all' || taskCategory === currentFilter) {
+                        taskItem.style.display = 'flex';
+                    } else {
+                        taskItem.style.display = 'none';
+                    }
+                });
+            }
+            
+            // 创建任务元素的通用函数
+            function createTaskElement(taskText, isCompleted = false, category = 'work') {
+                // 创建新的任务项
+                const taskItem = document.createElement('li');
+                taskItem.className = 'task-item';
+                taskItem.dataset.category = category;
+                
+                // 设置任务项的HTML结构
+                taskItem.innerHTML = `
+                    <div>
+                        <span class="category-tag category-${category}">${categoryNames[category]}</span>
+                        <span class="task-text ${isCompleted ? 'completed' : ''}">${taskText}</span>
+                    </div>
+                    <div class="task-buttons">
+                        <button class="complete-button">${isCompleted ? '取消' : '完成'}</button>
+                        <button class="delete-button">删除</button>
+                    </div>
+                `;
+                
+                // 为完成按钮绑定点击事件
+                const completeButton = taskItem.querySelector('.complete-button');
+                completeButton.addEventListener('click', function() {
+                    const taskTextElement = taskItem.querySelector('.task-text');
+                    
+                    if (taskTextElement.classList.contains('completed')) {
+                        // 取消完成状态
+                        taskTextElement.classList.remove('completed');
+                        completeButton.textContent = '完成';
+                    } else {
+                        // 标记为已完成
+                        taskTextElement.classList.add('completed');
+                        completeButton.textContent = '取消';
+                    }
+                    // 保存任务状态
+                    saveTasks();
+                });
+                
+                // 为删除按钮绑定点击事件
+                const deleteButton = taskItem.querySelector('.delete-button');
+                deleteButton.addEventListener('click', function() {
+                    taskItem.remove();
+                    // 保存任务状态
+                    saveTasks();
+                });
+                
+                return taskItem;
+            }
+            
+            // 添加任务函数
+            function addTask() {
+                // 获取输入框的内容，并去除首尾空格
+                const taskText = taskInput.value.trim();
+                
+                // 检查输入是否为空
+                if (taskText === '') {
+                    return;
+                }
+                
+                // 获取选中的分类
+                const selectedCategory = categorySelect.value;
+                
+                // 创建新任务元素
+                const taskItem = createTaskElement(taskText, false, selectedCategory);
+                
+                // 找到第一个已完成的任务
+                const firstCompletedTask = taskList.querySelector('.task-text.completed');
+                
+                if (firstCompletedTask) {
+                    // 如果有已完成的任务，将新任务插入到它前面
+                    const completedTaskItem = firstCompletedTask.closest('.task-item');
+                    taskList.insertBefore(taskItem, completedTaskItem);
+                } else {
+                    // 如果没有已完成的任务，将新任务添加到列表最前面
+                    taskList.insertBefore(taskItem, taskList.firstChild);
+                }
+                
+                // 保存任务状态
+                saveTasks();
+                
+                // 清空输入框并重新聚焦
+                taskInput.value = '';
+                taskInput.focus();
+            }
+            
+            // 为添加按钮绑定点击事件
+            addButton.addEventListener('click', addTask);
+            
+            // 为输入框绑定回车键事件，按回车也能添加任务
+            taskInput.addEventListener('keypress', function(event) {
+                // 检查按下的键是否是回车键（keyCode 13）
+                if (event.keyCode === 13) {
+                    addTask();
+                }
+            });
+            
+            // 为分类筛选按钮绑定点击事件
+            categoryBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    // 移除所有按钮的 active 类
+                    categoryBtns.forEach(function(b) {
+                        b.classList.remove('active');
+                    });
+                    
+                    // 为当前按钮添加 active 类
+                    btn.classList.add('active');
+                    
+                    // 更新当前筛选分类
+                    currentFilter = btn.dataset.category;
+                    
+                    // 重新筛选任务显示
+                    filterTasks();
+                });
+            });
+            
+            // 页面加载时，清空示例任务并加载保存的任务
+            taskList.innerHTML = '';  // 清空示例任务
+            loadTasks();  // 加载保存的任务
+            filterTasks();  // 应用当前筛选
+        });
+    </script>
+</body>
+</html>
